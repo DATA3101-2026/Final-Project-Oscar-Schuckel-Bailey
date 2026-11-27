@@ -1,7 +1,7 @@
 # RTRA formatting file
 #
 # Cleans the Statistics Canada RTRA frequency tables (CCHS 2002, 2012, 2022).
-# Section 1 is a worked example written with help from Claude (AI) - see AI use log.
+
 
 # Things to know about RTRA files:
 #   - One csv = one table. Columns: <VARIABLE>, _COUNT_, _QI_, _SE_, _CILB_, _CIUB_, _BSWCNT_
@@ -18,7 +18,7 @@ library(car)
 
 # ===== 1. self-rated mental health (SRMH), 2002 =====
 
-# Read the table. Same read.csv() as in PUMF_cleaning.R, but with the full path instead of file.choose()
+
 SRMH_2002_raw <- read.csv("data/raw/RTRA/RTRA1435559_Frequency_SRMH.csv", header = TRUE, stringsAsFactors = FALSE)
 
 SRMH_2002_raw   # print it: the first column is SCRB_082, the codes are 1-5 plus 7 and 8, row 1 is the total
@@ -35,8 +35,8 @@ SRMH_2002_total <- sum(SRMH_2002_valid$X_COUNT_)
 SRMH_2002 <- data.frame(
   survey_year = 2002,                                   # so the years can be stacked later
   variable    = "mental_health",                        # which question this table is
-  code        = recode(SRMH_2002_valid$SCRB_082, "1 = 5; 2 = 4; 3 = 3; 4 = 2; 5 = 1"),               # PUMF code: 5 = excellent
-  label       = recode(SRMH_2002_valid$SCRB_082, "1 = 'Excellent'; 2 = 'Very good'; 3 = 'Good'; 4 = 'Fair'; 5 = 'Poor'"),  # code -> words
+  code        = recode(SRMH_2002_valid$SCRB_082, "1 = 5; 2 = 4; 3 = 3; 4 = 2; 5 = 1; else = NA"),               # PUMF code: 5 = excellent
+  label       = recode(SRMH_2002_valid$SCRB_082, "1 = 'Excellent'; 2 = 'Very good'; 3 = 'Good'; 4 = 'Fair'; 5 = 'Poor'; else = NA"),  # code -> words
   count       = SRMH_2002_valid$X_COUNT_,               # weighted count (Canadians represented)
   pct         = SRMH_2002_valid$X_COUNT_ / SRMH_2002_total * 100,  # percent of valid answers
   pct_se      = SRMH_2002_valid$X_SE_ / SRMH_2002_total * 100,     # SE of that percent (approximate)
@@ -71,8 +71,8 @@ SRMH_2012_total <- sum(SRMH_2012_valid$X_COUNT_)
 SRMH_2012 <- data.frame(
   survey_year = 2012,                                   # so the years can be stacked later
   variable    = "mental_health",                        # which question this table is
-  code        = recode(SRMH_2012_valid$GEN_02B,  "1 = 5; 2 = 4; 3 = 3; 4 = 2; 5 = 1"),               # PUMF code: 5 = excellent
-  label       = recode(SRMH_2012_valid$GEN_02B, "1 = 'Excellent'; 2 = 'Very good'; 3 = 'Good'; 4 = 'Fair'; 5 = 'Poor'"),  # code -> words
+  code        = recode(SRMH_2012_valid$GEN_02B,  "1 = 5; 2 = 4; 3 = 3; 4 = 2; 5 = 1; else = NA"),               # PUMF code: 5 = excellent
+  label       = recode(SRMH_2012_valid$GEN_02B, "1 = 'Excellent'; 2 = 'Very good'; 3 = 'Good'; 4 = 'Fair'; 5 = 'Poor'; else = NA"),  # code -> words
   count       = SRMH_2012_valid$X_COUNT_,               # weighted count (Canadians represented)
   pct         = SRMH_2012_valid$X_COUNT_ / SRMH_2012_total * 100,  # percent of valid answers
   pct_se      = SRMH_2012_valid$X_SE_ / SRMH_2012_total * 100,     # SE of that percent (approximate)
@@ -103,8 +103,8 @@ SRMH_2022_total <- sum(SRMH_2022_valid$X_COUNT_)
 SRMH_2022 <- data.frame(
   survey_year = 2022,
   variable    = "mental_health",
-  code        = recode(SRMH_2022_valid$GEN_05,   "1 = 5; 2 = 4; 3 = 3; 4 = 2; 5 = 1"),
-  label       = recode(SRMH_2022_valid$GEN_05, "1 = 'Excellent'; 2 = 'Very good'; 3 = 'Good'; 4 = 'Fair'; 5 = 'Poor'"),
+  code        = recode(SRMH_2022_valid$GEN_05,   "1 = 5; 2 = 4; 3 = 3; 4 = 2; 5 = 1; else = NA"),
+  label       = recode(SRMH_2022_valid$GEN_05, "1 = 'Excellent'; 2 = 'Very good'; 3 = 'Good'; 4 = 'Fair'; 5 = 'Poor'; else = NA"),
   count       = SRMH_2022_valid$X_COUNT_,
   pct         = SRMH_2022_valid$X_COUNT_ / SRMH_2022_total * 100,
   pct_se      = SRMH_2022_valid$X_SE_ / SRMH_2022_total * 100,
@@ -160,8 +160,8 @@ SBLC_2012_total <- sum(SBLC_2012_valid$X_COUNT_)
 SBLC_2012 <- data.frame(
   survey_year = 2012,
   variable    = "belonging_community",
-  code        = recode(SBLC_2012_valid$GEN_10,  "1 = 4; 2 = 3; 3 = 2; 4 = 1"),
-  label       = recode(SBLC_2012_valid$GEN_10, "1 = 'Very strong'; 2 = 'Somewhat strong'; 3 = 'Somewhat weak'; 4 = 'Very weak'"),
+  code        = recode(SBLC_2012_valid$GEN_10,  "1 = 4; 2 = 3; 3 = 2; 4 = 1; else = NA"),
+  label       = recode(SBLC_2012_valid$GEN_10, "1 = 'Very strong'; 2 = 'Somewhat strong'; 3 = 'Somewhat weak'; 4 = 'Very weak'; else = NA"),
   count       = SBLC_2012_valid$X_COUNT_,
   pct         = SBLC_2012_valid$X_COUNT_ / SBLC_2012_total * 100,
   pct_se      = SBLC_2012_valid$X_SE_ / SBLC_2012_total * 100,
@@ -181,8 +181,8 @@ SBLC_2022_total <- sum(SBLC_2022_valid$X_COUNT_)
 SBLC_2022 <- data.frame(
   survey_year = 2022,
   variable    = "belonging_community",
-  code        = recode(SBLC_2022_valid$GEN_20,  "1 = 4; 2 = 3; 3 = 2; 4 = 1"),
-  label       = recode(SBLC_2022_valid$GEN_20, "1 = 'Very strong'; 2 = 'Somewhat strong'; 3 = 'Somewhat weak'; 4 = 'Very weak'"),
+  code        = recode(SBLC_2022_valid$GEN_20,  "1 = 4; 2 = 3; 3 = 2; 4 = 1; else = NA"),
+  label       = recode(SBLC_2022_valid$GEN_20, "1 = 'Very strong'; 2 = 'Somewhat strong'; 3 = 'Somewhat weak'; 4 = 'Very weak'; else = NA"),
   count       = SBLC_2022_valid$X_COUNT_,
   pct         = SBLC_2022_valid$X_COUNT_ / SBLC_2022_total * 100,
   pct_se      = SBLC_2022_valid$X_SE_ / SBLC_2022_total * 100,
@@ -256,7 +256,7 @@ sex_2022 <- data.frame(
   survey_year = 2022,
   variable    = "sex",
   code        = sex_2022_valid$DHH_SEX,
-  label       = recode(sex_2022_valid$DHH_SEX, "1 = 'Male'; 2 = 'Female'"),
+  label       = recode(sex_2022_valid$DHH_SEX, "1 = 'Male'; 2 = 'Female'; else = NA"),
   count       = sex_2022_valid$X_COUNT_,
   pct         = sex_2022_valid$X_COUNT_ / sex_2022_total * 100,
   pct_se      = sex_2022_valid$X_SE_ / sex_2022_total * 100,
@@ -286,7 +286,7 @@ edu_2022_raw <- read.csv("data/raw/RTRA/RTRA2686305_Frequency_Edu.csv", header =
 
 
 edu_2002_valid <- subset(edu_2002_raw, EDUBDR04 >= 1 & EDUBDR04 <= 4)     # drops total row and 9
-edu_2002_valid$group <- recode(edu_2002_valid$EDUBDR04, "1 = 1; 2 = 2; 3 = 2; 4 = 3")
+edu_2002_valid$group <- recode(edu_2002_valid$EDUBDR04, "1 = 1; 2 = 2; 3 = 2; 4 = 3; else = NA")
 edu_2002_total <- sum(edu_2002_valid$X_COUNT_)
 
 edu_2002_count <- c(sum(subset(edu_2002_valid, group == 1)$X_COUNT_),
@@ -312,7 +312,7 @@ sum(edu_2002$pct)
 # --- 2012: EDU_4A codes 1-7. Code 96 is kept and means no post secondary credential
 
 edu_2012_valid <- subset(edu_2012_raw, (EDU_4A >= 1 & EDU_4A <= 7) | EDU_4A == 96)
-edu_2012_valid$group <- recode(edu_2012_valid$EDU_4A, "1:2 = NA; 96 = NA; 3:7 = 3")
+edu_2012_valid$group <- recode(edu_2012_valid$EDU_4A, "1:2 = NA; 96 = NA; 3:7 = 3; else = NA")
 edu_2012_total <- sum(edu_2012_valid$X_COUNT_)
 
 edu_2012_count <- sum(subset(edu_2012_valid, group == 3)$X_COUNT_)
@@ -341,7 +341,7 @@ edu_2022 <- data.frame(
   survey_year = 2022,
   variable    = "level_education",
   code        = edu_2022_valid$EDDVR3,
-  label       = c("< high school", "high school/some post-sec", "post-sec grad"), # labels are unconfirmed until I have 2022 dictionary
+  label       = c("< high school", "high school/some post-sec", "post-sec grad"), 
   count       = edu_2022_valid$X_COUNT_,
   pct         = edu_2022_valid$X_COUNT_ / edu_2022_total * 100,
   pct_se      = edu_2022_valid$X_SE_ / edu_2022_total * 100,
@@ -369,7 +369,7 @@ Marit_2012_raw <- read.csv("data/raw/RTRA/RTRA9502154_Frequency_Marit.csv", head
 
 # --- 2002 ---
 Marit_2002_valid <- subset(Marit_2002_raw, DHHB_MS >= 1 & DHHB_MS <= 6)   # drops total row and 97/98
-Marit_2002_valid$group <- recode(Marit_2002_valid$DHHB_MS, "1 = 1; 2 = 2; 3:5 = 3; 6 = 4")
+Marit_2002_valid$group <- recode(Marit_2002_valid$DHHB_MS, "1 = 1; 2 = 2; 3:5 = 3; 6 = 4; else = NA")
 Marit_2002_total <- sum(Marit_2002_valid$X_COUNT_)
 
 Marit_2002_count <- c(sum(subset(Marit_2002_valid, group == 1)$X_COUNT_),
@@ -393,7 +393,7 @@ sum(Marit_2002$pct)
 
 # --- 2012 ---
 Marit_2012_valid <- subset(Marit_2012_raw, DHH_MS >= 1 & DHH_MS <= 6)     # drops total row and 97/98/99
-Marit_2012_valid$group <- recode(Marit_2012_valid$DHH_MS, "1 = 1; 2 = 2; 3:5 = 3; 6 = 4")
+Marit_2012_valid$group <- recode(Marit_2012_valid$DHH_MS, "1 = 1; 2 = 2; 3:5 = 3; 6 = 4; else = NA")
 Marit_2012_total <- sum(Marit_2012_valid$X_COUNT_)
 
 Marit_2012_count <- c(sum(subset(Marit_2012_valid, group == 1)$X_COUNT_),
@@ -421,7 +421,7 @@ sum(Marit_2012$pct)
 Phys_2002_raw <- read.csv("data/raw/RTRA/RTRA1435559_Frequency_Phys.csv", header = TRUE, stringsAsFactors = FALSE)
 
 Phys_2002_valid <- subset(Phys_2002_raw, PACBDFM >= 0 & PACBDFM <= 222)   # drops total row and 999
-Phys_2002_valid$group <- recode(Phys_2002_valid$PACBDFM, "0:3 = 0; 4:222 = 1")
+Phys_2002_valid$group <- recode(Phys_2002_valid$PACBDFM, "0:3 = 0; 4:222 = 1; else = NA")
 Phys_2002_total <- sum(Phys_2002_valid$X_COUNT_)
 
 Phys_2002_count <- c(sum(subset(Phys_2002_valid, group == 0)$X_COUNT_),
@@ -452,8 +452,8 @@ SB_2002_total <- sum(SB_2002_valid$X_COUNT_)
 SB_2002 <- data.frame(
   survey_year = 2002,
   variable    = "spiritual_belief_importance",
-  code        = recode(SB_2002_valid$SPVB_1, "1 = 1; 2 = 0"),
-  label       = recode(SB_2002_valid$SPVB_1, "1 = 'Yes'; 2 = 'No'"),
+  code        = recode(SB_2002_valid$SPVB_1, "1 = 1; 2 = 0; else = NA"),
+  label       = recode(SB_2002_valid$SPVB_1, "1 = 'Yes'; 2 = 'No'; else = NA"),
   count       = SB_2002_valid$X_COUNT_,
   pct         = SB_2002_valid$X_COUNT_ / SB_2002_total * 100,
   pct_se      = SB_2002_valid$X_SE_ / SB_2002_total * 100,
@@ -475,7 +475,7 @@ age_group_labels <- c("15-19", "20-24", "25-29", "30-34", "35-44", "45-54", "55-
 # --- 2002 ---
 # both columns must be real codes: drops totals (blank SRMH or blank age) and SRMH 7/8
 SRMH_Age_2002_valid <- subset(SRMH_Age_2002_raw, SCRB_082 >= 1 & SCRB_082 <= 5 & DHHB_AGE >= 15)
-SRMH_Age_2002_valid$age_group <- recode(SRMH_Age_2002_valid$DHHB_AGE, "15:19 = 1; 20:24 = 2; 25:29 = 3; 30:34 = 4; 35:44 = 5; 45:54 = 6; 55:64 = 7; 65:hi = 8")
+SRMH_Age_2002_valid$age_group <- recode(SRMH_Age_2002_valid$DHHB_AGE, "15:19 = 1; 20:24 = 2; 25:29 = 3; 30:34 = 4; 35:44 = 5; 45:54 = 6; 55:64 = 7; 65:hi = 8; else = NA")
 
 SRMH_Age_2002 <- data.frame(
   survey_year   = 2002,
@@ -495,7 +495,7 @@ SRMH_Age_2002
 
 # --- 2012 ---
 SRMH_Age_2012_valid <- subset(SRMH_Age_2012_raw, GEN_02B >= 1 & GEN_02B <= 5 & DHH_AGE >= 15)
-SRMH_Age_2012_valid$age_group <- recode(SRMH_Age_2012_valid$DHH_AGE, "15:19 = 1; 20:24 = 2; 25:29 = 3; 30:34 = 4; 35:44 = 5; 45:54 = 6; 55:64 = 7; 65:hi = 8")
+SRMH_Age_2012_valid$age_group <- recode(SRMH_Age_2012_valid$DHH_AGE, "15:19 = 1; 20:24 = 2; 25:29 = 3; 30:34 = 4; 35:44 = 5; 45:54 = 6; 55:64 = 7; 65:hi = 8; else = NA")
 
 SRMH_Age_2012 <- data.frame(
   survey_year   = 2012,
@@ -515,7 +515,7 @@ SRMH_Age_2012
 
 # --- 2022 ---
 SRMH_Age_2022_valid <- subset(SRMH_Age_2022_raw, GEN_05 >= 1 & GEN_05 <= 5 & AWCAGE >= 15)
-SRMH_Age_2022_valid$age_group <- recode(SRMH_Age_2022_valid$AWCAGE, "15:19 = 1; 20:24 = 2; 25:29 = 3; 30:34 = 4; 35:44 = 5; 45:54 = 6; 55:64 = 7; 65:hi = 8")
+SRMH_Age_2022_valid$age_group <- recode(SRMH_Age_2022_valid$AWCAGE, "15:19 = 1; 20:24 = 2; 25:29 = 3; 30:34 = 4; 35:44 = 5; 45:54 = 6; 55:64 = 7; 65:hi = 8; else = NA")
 
 SRMH_Age_2022 <- data.frame(
   survey_year   = 2022,
