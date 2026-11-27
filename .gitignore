@@ -2,3 +2,7 @@
 .Rhistory
 .RData
 .Ruserdata
+
+Scripts/RTRA_cleaning_v2.R
+species-test.json
+weather-test.json
