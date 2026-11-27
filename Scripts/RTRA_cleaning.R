@@ -2,9 +2,7 @@
 #
 # Cleans the Statistics Canada RTRA frequency tables (CCHS 2002, 2012, 2022).
 # Section 1 is a worked example written with help from Claude (AI) - see AI use log.
-# Every "# YOUR TURN:" section is mine to write, by copying the worked example.
-# (RTRA_cleaning_AI_reference.R is a finished AI version to compare against afterwards.)
-#
+
 # Things to know about RTRA files:
 #   - One csv = one table. Columns: <VARIABLE>, _COUNT_, _QI_, _SE_, _CILB_, _CIUB_, _BSWCNT_
 #   - read.csv() renames columns starting with "_", so _COUNT_ becomes X_COUNT_, _SE_ becomes X_SE_ etc.
@@ -18,10 +16,10 @@
 library(car)
 
 
-# ===== 1. WORKED EXAMPLE: self-rated mental health (SRMH), 2002 =====
+# ===== 1. self-rated mental health (SRMH), 2002 =====
 
 # Read the table. Same read.csv() as in PUMF_cleaning.R, but with the full path instead of file.choose()
-SRMH_2002_raw <- read.csv("C:/Projects/Mental-Health_Analysis_2026/RTRA_data/Raw/MAD_RTRA_prd_1220239_32892_FromStatCan_DeStatCan20261120125529/RTRA1435559_Frequency_SRMH.csv", header = TRUE, stringsAsFactors = FALSE)
+SRMH_2002_raw <- read.csv("data/raw/RTRA/RTRA1435559_Frequency_SRMH.csv", header = TRUE, stringsAsFactors = FALSE)
 
 SRMH_2002_raw   # print it: the first column is SCRB_082, the codes are 1-5 plus 7 and 8, row 1 is the total
 
@@ -55,8 +53,8 @@ sum(SRMH_2002$pct) # check: should be 100
 
 # ===== 2. SRMH, 2012 and 2022 =====
 
-SRMH_2012_raw <- read.csv("C:/Projects/Mental-Health_Analysis_2026/RTRA_data/Raw/MAD_RTRA_prd_1220239_32892_FromStatCan_DeStatCan20261120125529/RTRA9502154_Frequency_SRMH.csv", header = TRUE, stringsAsFactors = FALSE)
-# YOUR TURN:
+SRMH_2012_raw <- read.csv("data/raw/RTRA/RTRA9502154_Frequency_SRMH.csv", header = TRUE, stringsAsFactors = FALSE)
+
 #   - first column is GEN_02B (not SCRB_082)
 #   - keep codes 1-5; drop the total row and special codes 7, 8, 9
 #   - total, data.frame() with survey_year = 2012, CI lines, check sum = 100
@@ -90,8 +88,8 @@ sum(SRMH_2012$pct) # check: should be 100
 
 
 
-SRMH_2022_raw <- read.csv("C:/Projects/Mental-Health_Analysis_2026/RTRA_data/Raw/MAD_RTRA_prd_1220239_32892_FromStatCan_DeStatCan20261120125529/RTRA2686305_Frequency_SRMH.csv", header = TRUE, stringsAsFactors = FALSE)
-# YOUR TURN:
+SRMH_2022_raw <- read.csv("data/raw/RTRA/RTRA2686305_Frequency_SRMH.csv", header = TRUE, stringsAsFactors = FALSE)
+
 #   - first column is GEN_05
 #   - keep codes 1-5; drop the total row and special code 9
 #   - same steps as above, survey_year = 2022
@@ -126,10 +124,10 @@ sum(SRMH_2022$pct) # check: should be 100
 
 # ===== 3. Sense of belonging to local community (SBLC), all years =====
 
-SBLC_2002_raw <- read.csv("C:/Projects/Mental-Health_Analysis_2026/RTRA_data/Raw/MAD_RTRA_prd_1220239_32892_FromStatCan_DeStatCan20261120125529/RTRA1435559_Frequency_SBLC.csv", header = TRUE, stringsAsFactors = FALSE)
-SBLC_2012_raw <- read.csv("C:/Projects/Mental-Health_Analysis_2026/RTRA_data/Raw/MAD_RTRA_prd_1220239_32892_FromStatCan_DeStatCan20261120125529/RTRA9502154_Frequency_SBLC.csv", header = TRUE, stringsAsFactors = FALSE)
-SBLC_2022_raw <- read.csv("C:/Projects/Mental-Health_Analysis_2026/RTRA_data/Raw/MAD_RTRA_prd_1220239_32892_FromStatCan_DeStatCan20261120125529/RTRA2686305_Frequency_SBLC.csv", header = TRUE, stringsAsFactors = FALSE)
-# YOUR TURN (one block per year, like section 1):
+SBLC_2002_raw <- read.csv("data/raw/RTRA/RTRA1435559_Frequency_SBLC.csv", header = TRUE, stringsAsFactors = FALSE)
+SBLC_2012_raw <- read.csv("data/raw/RTRA/RTRA9502154_Frequency_SBLC.csv", header = TRUE, stringsAsFactors = FALSE)
+SBLC_2022_raw <- read.csv("data/raw/RTRA/RTRA2686305_Frequency_SBLC.csv", header = TRUE, stringsAsFactors = FALSE)
+
 #   - first column: GENB_10 (2002), GEN_10 (2012), GEN_20 (2022)
 #   - keep codes 1-4. Special codes: 2002 = 7, 8;  2012 = 7, 8, 9;  2022 = 9
 #   - labels: 1 = Very strong, 2 = Somewhat strong, 3 = Somewhat weak, 4 = Very weak
@@ -203,10 +201,10 @@ sum(SBLC_2022$pct) # check: should be 100
 
 # ===== 4. Sex, all years =====
 
-sex_2002_raw <- read.csv("C:/Projects/Mental-Health_Analysis_2026/RTRA_data/Raw/MAD_RTRA_prd_1220239_32892_FromStatCan_DeStatCan20261120125529/RTRA1435559_Frequency_Sex.csv", header = TRUE, stringsAsFactors = FALSE)
-sex_2012_raw <- read.csv("C:/Projects/Mental-Health_Analysis_2026/RTRA_data/Raw/MAD_RTRA_prd_1220239_32892_FromStatCan_DeStatCan20261120125529/RTRA9502154_Frequency_Sex.csv", header = TRUE, stringsAsFactors = FALSE)
-sex_2022_raw <- read.csv("C:/Projects/Mental-Health_Analysis_2026/RTRA_data/Raw/MAD_RTRA_prd_1220239_32892_FromStatCan_DeStatCan20261120125529/RTRA2686305_Frequency_Sex.csv", header = TRUE, stringsAsFactors = FALSE)
-# YOUR TURN:
+sex_2002_raw <- read.csv("data/raw/RTRA/RTRA1435559_Frequency_Sex.csv", header = TRUE, stringsAsFactors = FALSE)
+sex_2012_raw <- read.csv("data/raw/RTRA/RTRA9502154_Frequency_Sex.csv", header = TRUE, stringsAsFactors = FALSE)
+sex_2022_raw <- read.csv("data/raw/RTRA/RTRA2686305_Frequency_Sex.csv", header = TRUE, stringsAsFactors = FALSE)
+
 #   - first column: DHHB_SEX (2002), DHH_SEX (2012, 2022)
 #   - codes 1 = Male, 2 = Female. No special codes, only the total row to drop
 
@@ -277,10 +275,10 @@ sum(sex_2022$pct) # check: should be 100
 
 # ===== 5. Education, all years =====
 
-edu_2002_raw <- read.csv("C:/Projects/Mental-Health_Analysis_2026/RTRA_data/Raw/MAD_RTRA_prd_1220239_32892_FromStatCan_DeStatCan20261120125529/RTRA1435559_Frequency_Edu.csv", header = TRUE, stringsAsFactors = FALSE)
-edu_2012_raw <- read.csv("C:/Projects/Mental-Health_Analysis_2026/RTRA_data/Raw/MAD_RTRA_prd_1220239_32892_FromStatCan_DeStatCan20261120125529/RTRA9502154_Frequency_Edu.csv", header = TRUE, stringsAsFactors = FALSE)
-edu_2022_raw <- read.csv("C:/Projects/Mental-Health_Analysis_2026/RTRA_data/Raw/MAD_RTRA_prd_1220239_32892_FromStatCan_DeStatCan20261120125529/RTRA2686305_Frequency_Edu.csv", header = TRUE, stringsAsFactors = FALSE)
-# YOUR TURN:
+edu_2002_raw <- read.csv("data/raw/RTRA/RTRA1435559_Frequency_Edu.csv", header = TRUE, stringsAsFactors = FALSE)
+edu_2012_raw <- read.csv("data/raw/RTRA/RTRA9502154_Frequency_Edu.csv", header = TRUE, stringsAsFactors = FALSE)
+edu_2022_raw <- read.csv("data/raw/RTRA/RTRA2686305_Frequency_Edu.csv", header = TRUE, stringsAsFactors = FALSE)
+
 #   - 2002 EDUBDR04: codes 1-4, special code 9. Same recode as PUMF_cleaning.R: "1 = 1; 2 = 2; 3 = 2; 4 = 3"
 #   - 2012 EDU_4A:   codes 1-7, special codes 96 (valid skip - CHECK CODEBOOK what it means), 97, 98, 99
 #   - 2022 EDDVR3:   codes 1-3, special code 9
@@ -364,8 +362,8 @@ sum(edu_2022$pct)
 
 # ===== 7. Marital status (2002 and 2012 only - not in the 2022 request) =====
 
-Marit_2002_raw <- read.csv("C:/Projects/Mental-Health_Analysis_2026/RTRA_data/Raw/MAD_RTRA_prd_1220239_32892_FromStatCan_DeStatCan20261120125529/RTRA1435559_Frequency_Marit.csv", header = TRUE, stringsAsFactors = FALSE)
-Marit_2012_raw <- read.csv("C:/Projects/Mental-Health_Analysis_2026/RTRA_data/Raw/MAD_RTRA_prd_1220239_32892_FromStatCan_DeStatCan20261120125529/RTRA9502154_Frequency_Marit.csv", header = TRUE, stringsAsFactors = FALSE)
+Marit_2002_raw <- read.csv("data/raw/RTRA/RTRA1435559_Frequency_Marit.csv", header = TRUE, stringsAsFactors = FALSE)
+Marit_2012_raw <- read.csv("data/raw/RTRA/RTRA9502154_Frequency_Marit.csv", header = TRUE, stringsAsFactors = FALSE)
 
 
 
@@ -420,7 +418,7 @@ sum(Marit_2012$pct)
 
 # ===== 8. Physical activity (2002 only) =====
 
-Phys_2002_raw <- read.csv("C:/Projects/Mental-Health_Analysis_2026/RTRA_data/Raw/MAD_RTRA_prd_1220239_32892_FromStatCan_DeStatCan20261120125529/RTRA1435559_Frequency_Phys.csv", header = TRUE, stringsAsFactors = FALSE)
+Phys_2002_raw <- read.csv("data/raw/RTRA/RTRA1435559_Frequency_Phys.csv", header = TRUE, stringsAsFactors = FALSE)
 
 Phys_2002_valid <- subset(Phys_2002_raw, PACBDFM >= 0 & PACBDFM <= 222)   # drops total row and 999
 Phys_2002_valid$group <- recode(Phys_2002_valid$PACBDFM, "0:3 = 0; 4:222 = 1")
@@ -446,7 +444,7 @@ sum(Phys_2002$pct)
 
 # ===== 9. Spiritual values (SB, 2002 only) =====
 
-SB_2002_raw <- read.csv("C:/Projects/Mental-Health_Analysis_2026/RTRA_data/Raw/MAD_RTRA_prd_1220239_32892_FromStatCan_DeStatCan20261120125529/RTRA1435559_Frequency_SB.csv", header = TRUE, stringsAsFactors = FALSE)
+SB_2002_raw <- read.csv("data/raw/RTRA/RTRA1435559_Frequency_SB.csv", header = TRUE, stringsAsFactors = FALSE)
 
 SB_2002_valid <- subset(SB_2002_raw, SPVB_1 >= 1 & SPVB_1 <= 2)           # drops total row and 7/8/9
 SB_2002_total <- sum(SB_2002_valid$X_COUNT_)
@@ -468,9 +466,9 @@ sum(SB_2002$pct)
 
 # ===== 10. Mental health by age group (SRMH x Age cross-tabs) =====
 
-SRMH_Age_2002_raw <- read.csv("C:/Projects/Mental-Health_Analysis_2026/RTRA_data/Raw/MAD_RTRA_prd_1220239_32892_FromStatCan_DeStatCan20261120125529/RTRA1435559_Frequency_SRMH_Age.csv", header = TRUE, stringsAsFactors = FALSE)
-SRMH_Age_2012_raw <- read.csv("C:/Projects/Mental-Health_Analysis_2026/RTRA_data/Raw/MAD_RTRA_prd_1220239_32892_FromStatCan_DeStatCan20261120125529/RTRA9502154_Frequency_SRMH_Age.csv", header = TRUE, stringsAsFactors = FALSE)
-SRMH_Age_2022_raw <- read.csv("C:/Projects/Mental-Health_Analysis_2026/RTRA_data/Raw/MAD_RTRA_prd_1220239_32892_FromStatCan_DeStatCan20261120125529/RTRA2686305_Frequency_SRMH_Age.csv", header = TRUE, stringsAsFactors = FALSE)
+SRMH_Age_2002_raw <- read.csv("data/raw/RTRA/RTRA1435559_Frequency_SRMH_Age.csv", header = TRUE, stringsAsFactors = FALSE)
+SRMH_Age_2012_raw <- read.csv("data/raw/RTRA/RTRA9502154_Frequency_SRMH_Age.csv", header = TRUE, stringsAsFactors = FALSE)
+SRMH_Age_2022_raw <- read.csv("data/raw/RTRA/RTRA2686305_Frequency_SRMH_Age.csv", header = TRUE, stringsAsFactors = FALSE)
 
 age_group_labels <- c("15-19", "20-24", "25-29", "30-34", "35-44", "45-54", "55-64", "65+")
 
@@ -557,11 +555,11 @@ RTRA_mental_health_by_age <- rbind(SRMH_Age_2002, SRMH_Age_2012, SRMH_Age_2022)
 RTRA_mental_health_by_age
 
 
-write.csv(RTRA_mental_health, "C:/Projects/Mental-Health_Analysis_2026/Final-Project-Oscar-Schuckel-Bailey/data/clean/RTRA_mental_health.csv", row.names = FALSE)
-saveRDS(RTRA_mental_health, "C:/Projects/Mental-Health_Analysis_2026/Final-Project-Oscar-Schuckel-Bailey/data/clean/RTRA_mental_health.rds")
+write.csv(RTRA_mental_health, "data/clean/RTRA_mental_health.csv", row.names = FALSE)
+saveRDS(RTRA_mental_health, "data/clean/RTRA_mental_health.rds")
 
-write.csv(RTRA_oneway, "C:/Projects/Mental-Health_Analysis_2026/Final-Project-Oscar-Schuckel-Bailey/data/clean/RTRA_oneway.csv", row.names = FALSE)
-saveRDS(RTRA_oneway, "C:/Projects/Mental-Health_Analysis_2026/Final-Project-Oscar-Schuckel-Bailey/data/clean/RTRA_oneway.rds")
+write.csv(RTRA_oneway, "data/clean/RTRA_oneway.csv", row.names = FALSE)
+saveRDS(RTRA_oneway, "data/clean/RTRA_oneway.rds")
 
-write.csv(RTRA_mental_health_by_age, "C:/Projects/Mental-Health_Analysis_2026/Final-Project-Oscar-Schuckel-Bailey/data/clean/RTRA_mental_health_by_age.csv", row.names = FALSE)
-saveRDS(RTRA_mental_health_by_age, "C:/Projects/Mental-Health_Analysis_2026/Final-Project-Oscar-Schuckel-Bailey/data/clean/RTRA_mental_health_by_age.rds")
+write.csv(RTRA_mental_health_by_age, "data/clean/RTRA_mental_health_by_age.csv", row.names = FALSE)
+saveRDS(RTRA_mental_health_by_age, "data/clean/RTRA_mental_health_by_age.rds")
