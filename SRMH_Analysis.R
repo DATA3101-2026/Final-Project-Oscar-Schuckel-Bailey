@@ -338,3 +338,171 @@ ggsave("images/G1_mental_health_by_age.png", g1)
 # explain variance in self-rated mental health beyond age, sex, education and marital
 # status (delta R2 > 0). Belonging and physical activity have positive bs.
 # Bonferroni for 12 tests (delta R2 + 3 bs, in 3 years): p < .05 / 12 = .004
+
+
+
+
+factors <- c("belonging_community", "physical_activity", "spiritual_belief_importance")
+
+
+# 2002
+H2_2002 <- subset(pumf_data, survey_year == 2002, select = c(mental_health, age, sex, level_education, marital_status,
+                                                             belonging_community, physical_activity, spiritual_belief_importance, master_weight))
+H2_2002 <- na.omit(H2_2002) # same people in both steps
+
+step_one_2002 <- lm(mental_health ~ age + sex + level_education + marital_status,
+                    data = H2_2002, weights = master_weight)
+step_two_2002 <- lm(mental_health ~ age + sex + level_education + marital_status +
+                      belonging_community + physical_activity + spiritual_belief_importance,
+                    data = H2_2002, weights = master_weight)
+
+summary(step_one_2002)
+summary(step_two_2002)
+confint(step_two_2002, level = 0.95)
+
+change_2002 <- anova(step_one_2002, step_two_2002) # F change
+change_2002
+delta_r2_2002 <- summary(step_two_2002)$r.squared - summary(step_one_2002)$r.squared
+delta_r2_2002
+
+plot(step_two_2002)
+vif(step_two_2002)[, 3]^2                  # squared GVIF^(1/(2*Df)), use the usual VIF cut-off
+sum(abs(rstandard(step_two_2002)) > 3)     # outliers: count them, keep them
+
+coefs_2002 <- summary(step_two_2002)$coefficients[factors, ]
+ci_2002    <- confint(step_two_2002)[factors, ]
+
+
+# 2012
+H2_2012 <- subset(pumf_data, survey_year == 2012, select = c(mental_health, age, sex, level_education, marital_status,
+                                                             belonging_community, physical_activity, spiritual_belief_importance, master_weight))
+H2_2012 <- na.omit(H2_2012)
+
+step_one_2012 <- lm(mental_health ~ age + sex + level_education + marital_status,
+                    data = H2_2012, weights = master_weight)
+step_two_2012 <- lm(mental_health ~ age + sex + level_education + marital_status +
+                      belonging_community + physical_activity + spiritual_belief_importance,
+                    data = H2_2012, weights = master_weight)
+
+summary(step_one_2012)
+summary(step_two_2012)
+confint(step_two_2012, level = 0.95)
+
+change_2012 <- anova(step_one_2012, step_two_2012)
+change_2012
+delta_r2_2012 <- summary(step_two_2012)$r.squared - summary(step_one_2012)$r.squared
+delta_r2_2012
+
+plot(step_two_2012)
+vif(step_two_2012)[, 3]^2
+sum(abs(rstandard(step_two_2012)) > 3)
+
+coefs_2012 <- summary(step_two_2012)$coefficients[factors, ]
+ci_2012    <- confint(step_two_2012)[factors, ]
+
+
+# 2022
+H2_2022 <- subset(pumf_data, survey_year == 2022, select = c(mental_health, age, sex, level_education, marital_status,
+                                                             belonging_community, physical_activity, spiritual_belief_importance, master_weight))
+H2_2022 <- na.omit(H2_2022)
+
+step_one_2022 <- lm(mental_health ~ age + sex + level_education + marital_status,
+                    data = H2_2022, weights = master_weight)
+step_two_2022 <- lm(mental_health ~ age + sex + level_education + marital_status +
+                      belonging_community + physical_activity + spiritual_belief_importance,
+                    data = H2_2022, weights = master_weight)
+
+summary(step_one_2022)
+summary(step_two_2022)
+confint(step_two_2022, level = 0.95)
+
+change_2022 <- anova(step_one_2022, step_two_2022)
+change_2022
+delta_r2_2022 <- summary(step_two_2022)$r.squared - summary(step_one_2022)$r.squared
+delta_r2_2022
+
+plot(step_two_2022)
+vif(step_two_2022)[, 3]^2
+sum(abs(rstandard(step_two_2022)) > 3)
+
+coefs_2022 <- summary(step_two_2022)$coefficients[factors, ]
+ci_2022    <- confint(step_two_2022)[factors, ]
+
+
+# The 12 tests in one table: delta R2 then the 3 bs, for each year
+h2_tests <- data.frame(
+  year = c(2002, 2002, 2002, 2002, 2012, 2012, 2012, 2012, 2022, 2022, 2022, 2022),
+  test = c("Delta R2", "Belonging", "Physical activity", "Spiritual importance"),
+  estimate = c(delta_r2_2002, coefs_2002[, 1],
+               delta_r2_2012, coefs_2012[, 1],
+               delta_r2_2022, coefs_2022[, 1]),
+  ci_low   = c(NA, ci_2002[, 1], NA, ci_2012[, 1], NA, ci_2022[, 1]),
+  ci_high  = c(NA, ci_2002[, 2], NA, ci_2012[, 2], NA, ci_2022[, 2]),
+  p        = c(change_2002$"Pr(>F)"[2], coefs_2002[, 4],
+               change_2012$"Pr(>F)"[2], coefs_2012[, 4],
+               change_2022$"Pr(>F)"[2], coefs_2022[, 4])
+)
+h2_tests$significant <- h2_tests$p < .004
+h2_tests
+
+write.csv(h2_tests, "H2_tests.csv", row.names = FALSE)
+
+
+# G2: each factor's b with 95% CI by year (the 9 b rows of the table)
+g2_data <- subset(h2_tests, test != "Delta R2")
+g2_data$year <- factor(g2_data$year)
+
+g2 <- ggplot(g2_data, aes(x = year, y = estimate)) +
+  geom_pointrange(aes(ymin = ci_low, ymax = ci_high)) +
+  facet_wrap(~ test) +
+  labs(title = "Protective factors and self-rated mental health, 2002 to 2022",
+       x = "Survey year", y = "b (points on the 1 to 5 scale), 95% CI",
+       caption = "Source: Statistics Canada, CCHS 2002 and 2012, MHACS 2022 (PUMF).\nThe 2002 physical activity and spirituality questions were different.")
+g2
+ggsave("images/G2_protective_factors.png", g2)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+# Task 4 - RTRA Check
+
+MH_2002 <- subset(pumf_data, survey_year == 2002, select = c(mental_health, master_weight))
+MH_2002 <- na.omit(MH_2002)
+
+MH_2002_total <- sum(MH_2002$master_weight) # bottom of the percentage
+
+PUMF_MH_2002 <- data.frame(
+  survey_year = 2002,
+  variable    = "mental_health",
+  code        = c(5, 4, 3, 2, 1),
+  pumf_pct    = c(
+    sum(subset(MH_2002, mental_health == 5)$master_weight) / MH_2002_total * 100,
+    sum(subset(MH_2002, mental_health == 4)$master_weight) / MH_2002_total * 100,
+    sum(subset(MH_2002, mental_health == 3)$master_weight) / MH_2002_total * 100,
+    sum(subset(MH_2002, mental_health == 2)$master_weight) / MH_2002_total * 100, 
+    sum(subset(MH_2002, mental_health == 1)$master_weight) / MH_2002_total * 100),     
+  pumf_valid_respondents = nrow(MH_2002)
+)
+
+# Standard Error of a percentage, then 95% CI = percent +- 1.96 standard errors (95% CI)
+PUMF_MH_2002$pumf_pct_se <- sqrt(PUMF_MH_2002$pumf_pct * (100 - PUMF_MH_2002$pumf_pct) / PUMF_MH_2002$pumf_valid_respondents)
+PUMF_MH_2002$pumf_pct_ci_low  <- PUMF_MH_2002$pumf_pct - 1.96 * PUMF_MH_2002$pumf_pct_se
+PUMF_MH_2002$pumf_pct_ci_high <- PUMF_MH_2002$pumf_pct + 1.96 * PUMF_MH_2002$pumf_pct_se
+
+
+
+PUMF_MH_2002
+
+sum(PUMF_MH_2002$pumf_pct)
