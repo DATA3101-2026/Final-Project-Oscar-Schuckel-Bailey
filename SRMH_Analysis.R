@@ -181,21 +181,21 @@ h1_2002 # fitting a linear model with mental health as the outcome/criterion and
 summary(h1_2002)
 confint(h1_2002, level = 0.95) # 95% confidence interval for the linear model
 
-plot(h1_2002)
+plot(h1_2002, ask = FALSE)
 
 h1_2012 <- lm(mental_health ~ age_group3, data = PUMF_data_2012, weights = master_weight)
 h1_2012 # fitting a linear model with mental health as the outcome/criterion and age group as the predictor
 summary(h1_2012)
 confint(h1_2012, level = 0.95) # 95% confidence interval for the linear model
 
-plot(h1_2012)
+plot(h1_2012, ask = FALSE)
 
 h1_2022 <- lm(mental_health ~ age_group3, data = PUMF_data_2022, weights = master_weight)
 h1_2022 # fitting a linear model with mental health as the outcome/criterion and age group as the predictor
 summary(h1_2022)
 confint(h1_2022, level = 0.95) # 95% confidence interval for the linear model
  
-plot(h1_2022)
+plot(h1_2022, ask = FALSE)
 
 
 # Save each year's youth gap row (b, SE, t, p) and its Confidence Interval
@@ -347,27 +347,29 @@ factors <- c("belonging_community", "physical_activity", "spiritual_belief_impor
 
 # 2002
 H2_2002 <- subset(pumf_data, survey_year == 2002, select = c(mental_health, age, sex, level_education, marital_status,
-                                                             belonging_community, physical_activity, spiritual_belief_importance, master_weight))
+                                                             belonging_community, physical_activity, spiritual_belief_importance, master_weight)) #subset variables of interest
 H2_2002 <- na.omit(H2_2002) # same people in both steps
 
+# step 1: Simultaneous multiple regression predicting SRMH with demographic information
 step_one_2002 <- lm(mental_health ~ age + sex + level_education + marital_status,
-                    data = H2_2002, weights = master_weight)
+                    data = H2_2002, weights = master_weight) 
+# Step 2:Simultaneous multiple regression predicting SRMH with demographic information and protective factors
 step_two_2002 <- lm(mental_health ~ age + sex + level_education + marital_status +
                       belonging_community + physical_activity + spiritual_belief_importance,
                     data = H2_2002, weights = master_weight)
 
-summary(step_one_2002)
-summary(step_two_2002)
-confint(step_two_2002, level = 0.95)
+summary(step_one_2002) # Descriptive statistics for the step 1 model
+summary(step_two_2002) # descriptive statistics for the step 2 model
+confint(step_two_2002, level = 0.95) # confidence interval of r
 
-change_2002 <- anova(step_one_2002, step_two_2002) # F change
+change_2002 <- anova(step_one_2002, step_two_2002) # Hierarchical multiple regression step comparing the two models F tests (significance of models)
 change_2002
-delta_r2_2002 <- summary(step_two_2002)$r.squared - summary(step_one_2002)$r.squared
-delta_r2_2002
+delta_r2_2002 <- summary(step_two_2002)$r.squared - summary(step_one_2002)$r.squared 
+delta_r2_2002 # subtracts step 1s R^2 from step 2s R^2 to calculate the change in explained variance
 
-plot(step_two_2002)
-vif(step_two_2002)[, 3]^2                  # squared GVIF^(1/(2*Df)), use the usual VIF cut-off
-sum(abs(rstandard(step_two_2002)) > 3)     # outliers: count them, keep them
+plot(step_two_2002, ask = FALSE)
+vif(step_two_2002)                # Variance inflation factor - checking for multicollinearity
+sum(abs(rstandard(step_two_2002)) > 3)     # number of individuals with Standard residuals more than 3 SDs fro the mean
 
 coefs_2002 <- summary(step_two_2002)$coefficients[factors, ]
 ci_2002    <- confint(step_two_2002)[factors, ]
@@ -378,8 +380,11 @@ H2_2012 <- subset(pumf_data, survey_year == 2012, select = c(mental_health, age,
                                                              belonging_community, physical_activity, spiritual_belief_importance, master_weight))
 H2_2012 <- na.omit(H2_2012)
 
+# Step 1: Simultaneous multiple regression predicting SRMH with demographic information
 step_one_2012 <- lm(mental_health ~ age + sex + level_education + marital_status,
                     data = H2_2012, weights = master_weight)
+
+# Step 2: Simultaneou multiple regression predicting SRMH with demographic information and protective factors
 step_two_2012 <- lm(mental_health ~ age + sex + level_education + marital_status +
                       belonging_community + physical_activity + spiritual_belief_importance,
                     data = H2_2012, weights = master_weight)
@@ -388,14 +393,15 @@ summary(step_one_2012)
 summary(step_two_2012)
 confint(step_two_2012, level = 0.95)
 
+# Hierarchical multiple regression check evaluating the difference between the two models
 change_2012 <- anova(step_one_2012, step_two_2012)
 change_2012
-delta_r2_2012 <- summary(step_two_2012)$r.squared - summary(step_one_2012)$r.squared
-delta_r2_2012
+delta_r2_2012 <- summary(step_two_2012)$r.squared - summary(step_one_2012)$r.squared 
+delta_r2_2012# subtracts step 1s R^2 from step 2s R^2 to calculate the change in explained variance
 
-plot(step_two_2012)
-vif(step_two_2012)[, 3]^2
-sum(abs(rstandard(step_two_2012)) > 3)
+plot(step_two_2012, ask = FALSE)
+vif(step_two_2012)
+sum(abs(rstandard(step_two_2012)) > 3) # counts the number of respondents with standardized residuals more than 3SDs from the mean
 
 coefs_2012 <- summary(step_two_2012)$coefficients[factors, ]
 ci_2012    <- confint(step_two_2012)[factors, ]
@@ -421,15 +427,15 @@ change_2022
 delta_r2_2022 <- summary(step_two_2022)$r.squared - summary(step_one_2022)$r.squared
 delta_r2_2022
 
-plot(step_two_2022)
-vif(step_two_2022)[, 3]^2
+plot(step_two_2022, ask = FALSE)
+vif(step_two_2022)
 sum(abs(rstandard(step_two_2022)) > 3)
 
-coefs_2022 <- summary(step_two_2022)$coefficients[factors, ]
-ci_2022    <- confint(step_two_2022)[factors, ]
+coefs_2022 <- summary(step_two_2022)$coefficients[factors, ] # grabbing the three rows matching protective factors from the full regression table
+ci_2022    <- confint(step_two_2022)[factors, ] # extracts the 95% confidence intervals for those 3 protective factors from the full regression table
 
 
-# The 12 tests in one table: delta R2 then the 3 bs, for each year
+# The 12 tests in one table: delta R2 (change in variance explained) then the 3 bs (unstandardized change explained by predictor), for each year
 h2_tests <- data.frame(
   year = c(2002, 2002, 2002, 2002, 2012, 2012, 2012, 2012, 2022, 2022, 2022, 2022),
   test = c("Delta R2", "Belonging", "Physical activity", "Spiritual importance"),
@@ -457,52 +463,151 @@ g2 <- ggplot(g2_data, aes(x = year, y = estimate)) +
   facet_wrap(~ test) +
   labs(title = "Protective factors and self-rated mental health, 2002 to 2022",
        x = "Survey year", y = "b (points on the 1 to 5 scale), 95% CI",
-       caption = "Source: Statistics Canada, CCHS 2002 and 2012, MHACS 2022 (PUMF).\nThe 2002 physical activity and spirituality questions were different.")
+       caption = "Source: Statistics Canada, CCHS 2002 and 2012, MHACS 2022 (PUMF).\nThe 2002 physical activity and spirituality questions were different.") + 
+  geom_hline(yintercept = 0, linetype = "dashed")
 g2
-ggsave("images/G2_protective_factors.png", g2)
-
-
-
-
-
-
-
-
-
-
-
-
+ggsave("images/G2_protective_factors.png", g2, width = 8, height = 5, dpi = 300)
 
 
 
 
 # Task 4 - RTRA Check
+# Secondary question: do the PUMF weighted % match the RTRA (full file) % for every analysis variable?
 
-MH_2002 <- subset(pumf_data, survey_year == 2002, select = c(mental_health, master_weight))
-MH_2002 <- na.omit(MH_2002)
+RTRA <- readRDS("data/clean/RTRA_oneway.rds")
 
-MH_2002_total <- sum(MH_2002$master_weight) # bottom of the percentage
+# ---- 2002 ----
+RTRA_2002  <- subset(RTRA, survey_year == 2002)
+check_2002 <- data.frame() # empty table, one block of rows added per variable
 
-PUMF_MH_2002 <- data.frame(
-  survey_year = 2002,
-  variable    = "mental_health",
-  code        = c(5, 4, 3, 2, 1),
-  pumf_pct    = c(
-    sum(subset(MH_2002, mental_health == 5)$master_weight) / MH_2002_total * 100,
-    sum(subset(MH_2002, mental_health == 4)$master_weight) / MH_2002_total * 100,
-    sum(subset(MH_2002, mental_health == 3)$master_weight) / MH_2002_total * 100,
-    sum(subset(MH_2002, mental_health == 2)$master_weight) / MH_2002_total * 100, 
-    sum(subset(MH_2002, mental_health == 1)$master_weight) / MH_2002_total * 100),     
-  pumf_valid_respondents = nrow(MH_2002)
-)
+for (v in unique(RTRA_2002$variable)) { # for loop to iterate through each variable in 2002
+  
+  # PUMF side: same subset + na.omit as before, for variable v
+  pumf_v <- na.omit(subset(PUMF_data_2002, select = c(v, "master_weight"))) # grabs the variable v for the current iteration, corresponding master weights, and omits NA values
+  pumf_v$code  <- as.numeric(pumf_v[, v]) # labels (sex, education, marital) back to codes 1, 2, 3...
+  pumf_v_total <- sum(pumf_v$master_weight) # bottom of the percentage
+  
+  # subsets the RTRA variable v's rows for  2002
+  rtra_v <- subset(RTRA_2002, variable == v)
+  
+  # one weighted PUMF percentage for each RTRA code, in the RTRA's order
+  pumf_pct <- c()
+  for (k in rtra_v$code) {
+    pumf_pct <- c(pumf_pct, sum(subset(pumf_v, code == k)$master_weight) / pumf_v_total * 100)
+  }
+  print(c(v, sum(pumf_pct))) # check: should be 100
+  
+  check_v <- data.frame( #building a comparison table for variable v pairing PUMF weighted % with RTRA benchmarks
+    survey_year = 2002,
+    variable    = v,
+    code        = rtra_v$code,
+    pumf_pct    = pumf_pct,
+    pumf_valid_respondents = nrow(pumf_v),
+    rtra_pct         = rtra_v$pct,
+    rtra_pct_se      = rtra_v$pct_se,
+    rtra_pct_ci_low  = rtra_v$pct_ci_low,
+    rtra_pct_ci_high = rtra_v$pct_ci_high
+  )
+  check_2002 <- rbind(check_2002, check_v) # appending variable v's rows onto the comparison table for 2002
+}
+check_2002
 
-# Standard Error of a percentage, then 95% CI = percent +- 1.96 standard errors (95% CI)
-PUMF_MH_2002$pumf_pct_se <- sqrt(PUMF_MH_2002$pumf_pct * (100 - PUMF_MH_2002$pumf_pct) / PUMF_MH_2002$pumf_valid_respondents)
-PUMF_MH_2002$pumf_pct_ci_low  <- PUMF_MH_2002$pumf_pct - 1.96 * PUMF_MH_2002$pumf_pct_se
-PUMF_MH_2002$pumf_pct_ci_high <- PUMF_MH_2002$pumf_pct + 1.96 * PUMF_MH_2002$pumf_pct_se
+# ---- 2012 ----
+RTRA_2012  <- subset(RTRA, survey_year == 2012)
+check_2012 <- data.frame()
 
+for (v in unique(RTRA_2012$variable)) {# for loop to iterate through each variable in 2012
+  
+  pumf_v <- na.omit(subset(PUMF_data_2012, select = c(v, "master_weight")))
+  pumf_v$code  <- as.numeric(pumf_v[, v])
+  pumf_v_total <- sum(pumf_v$master_weight)
+  
+  rtra_v <- subset(RTRA_2012, variable == v)
+  
+  pumf_pct <- c()
+  for (k in rtra_v$code) {
+    pumf_pct <- c(pumf_pct, sum(subset(pumf_v, code == k)$master_weight) / pumf_v_total * 100)
+  }
+  print(c(v, sum(pumf_pct))) # education will not be 100: RTRA only gave code 3
+  
+  check_v <- data.frame( #building a comparison table for variable v pairing PUMF weighted % with RTRA benchmarks
+    survey_year = 2012,
+    variable    = v,
+    code        = rtra_v$code,
+    pumf_pct    = pumf_pct,
+    pumf_valid_respondents = nrow(pumf_v),
+    rtra_pct         = rtra_v$pct,
+    rtra_pct_se      = rtra_v$pct_se,
+    rtra_pct_ci_low  = rtra_v$pct_ci_low,
+    rtra_pct_ci_high = rtra_v$pct_ci_high
+  )
+  check_2012 <- rbind(check_2012, check_v) # appending variable v's rows onto the comparison table for 2012
+}
+check_2012
 
+# ---- 2022 ----
+RTRA_2022  <- subset(RTRA, survey_year == 2022)
+check_2022 <- data.frame()
 
-PUMF_MH_2002
+for (v in unique(RTRA_2022$variable)) { # for loop to iterate through each variable in 2022
+  
+  pumf_v <- na.omit(subset(PUMF_data_2022, select = c(v, "master_weight"))) # Omit master weights from comparison in every dataset
+  pumf_v$code  <- as.numeric(pumf_v[, v])
+  pumf_v_total <- sum(pumf_v$master_weight)
+  
+  rtra_v <- subset(RTRA_2022, variable == v)
+  
+  pumf_pct <- c()
+  for (k in rtra_v$code) {
+    pumf_pct <- c(pumf_pct, sum(subset(pumf_v, code == k)$master_weight) / pumf_v_total * 100)
+  }
+  print(c(v, sum(pumf_pct)))
+  
+  check_v <- data.frame( #building a comparison table for variable v pairing PUMF weighted % with RTRA benchmarks
+    survey_year = 2022,
+    variable    = v,
+    code        = rtra_v$code,
+    pumf_pct    = pumf_pct,
+    pumf_valid_respondents = nrow(pumf_v),
+    rtra_pct         = rtra_v$pct,
+    rtra_pct_se      = rtra_v$pct_se,
+    rtra_pct_ci_low  = rtra_v$pct_ci_low,
+    rtra_pct_ci_high = rtra_v$pct_ci_high
+  )
+  check_2022 <- rbind(check_2022, check_v) # appending variable v's rows onto the comparison table for 2022
+}
+check_2022
 
-sum(PUMF_MH_2002$pumf_pct)
+# ---- All years together ----
+RTRA_check <- rbind(check_2002, check_2012, check_2022)
+
+# Standard Error of each PUMF %, then 95% CI = percent +- 1.96 standard errors
+RTRA_check$pumf_pct_se      <- sqrt(RTRA_check$pumf_pct * (100 - RTRA_check$pumf_pct) / RTRA_check$pumf_valid_respondents)
+RTRA_check$pumf_pct_ci_low  <- RTRA_check$pumf_pct - 1.96 * RTRA_check$pumf_pct_se
+RTRA_check$pumf_pct_ci_high <- RTRA_check$pumf_pct + 1.96 * RTRA_check$pumf_pct_se
+
+# Checks to see if the value is wihti
+RTRA_check$rtra_in_pumf_ci <- RTRA_check$rtra_pct >= RTRA_check$pumf_pct_ci_low & RTRA_check$rtra_pct <= RTRA_check$pumf_pct_ci_high # binary result checking if the RTRA variable was in the PUMF CI
+RTRA_check$pumf_in_rtra_ci <- RTRA_check$pumf_pct >= RTRA_check$rtra_pct_ci_low & RTRA_check$pumf_pct <= RTRA_check$rtra_pct_ci_high # binary result checking if the PUMF varriable was in the RTRA CI
+RTRA_check$gap             <- RTRA_check$rtra_pct - RTRA_check$pumf_pct # calculate the gap between RTRA and PUMF values
+RTRA_check$design_effect   <- (RTRA_check$rtra_pct_se / RTRA_check$pumf_pct_se)^2 # ratio of survey variance (RTRA) to PUMF variance
+
+RTRA_check
+write.csv(RTRA_check, "RTRA_check.csv", row.names = FALSE)
+
+table(RTRA_check$survey_year, RTRA_check$rtra_in_pumf_ci) # how many RTRA % fall inside the PUMF CI, per year
+summary(subset(RTRA_check, survey_year == 2002)$design_effect) # typical design effect in the true validation year
+
+# ---- Plot 3: mental health, PUMF vs RTRA ----
+g3_data <- subset(RTRA_check, variable == "mental_health")
+
+g3 <- ggplot(g3_data, aes(x = code, y = pumf_pct)) +
+  geom_pointrange(aes(ymin = pumf_pct_ci_low, ymax = pumf_pct_ci_high)) +
+  geom_point(aes(y = rtra_pct), colour = "red", shape = 4, size = 3) + # red X = RTRA %
+  facet_wrap(~ survey_year) +
+  labs(title = "Self-rated mental health: PUMF vs RTRA (full file), 2002 to 2022",
+       x = "Self-rated mental health (1 = poor, 5 = excellent)",
+       y = "% of valid answers",
+       caption = "Black: PUMF % with 95% CI. Red X: RTRA %. Source: Statistics Canada, CCHS 2002 and 2012, MHACS 2022.")
+g3
+ggsave("images/G3_RTRA_check.png", g3, width = 8, height = 5, dpi = 300)
