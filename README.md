@@ -11,8 +11,40 @@ The project also evaluates how closely the publicly available microdata (PUMF) m
 **Primary:**
 How has self-rated mental health among Canadian youth changed from 2002 to 2022 compared with older adults, and how is it associated with protective factors such as community belonging, physical activity and spiritual beliefs?
 
+
+
+**H1** (youth trend): 
+
+Test whether the gap in self-rated mental health between youth (15–24) and adults (25–64) grew from 2002 to 2022, mostly between 2012 and 2022, by measuring the gap in each year and comparing it across years.
+
+
+
+**H2** (protective factors):
+
+Test whether community belonging, physical activity and spiritual importance explain differences in mental health beyond age, sex, education and marital status in each year, and whether belonging matters most.
+
+
+
+**H3** (belonging as a buffer for a decrease in SRMH):
+
+Test whether the drop in youth mental health from 2012 to 2022 was smaller for youth with a stronger sense of community belonging.
+
+
+
+
+
 **Secondary:**
-Does the data obtained through StatCan Public Use Microdata Files (PUMF) match the full survey files, accessed through StatCan Real Time Remote Access (RTRA), closely enough to support those findings?
+Does the data obtained through StatCan's Public Use Microdata Files (PUMF) match the full 2002 survey file and independent full-file benchmarks for 2012 and 2022, all accessed through StatCan's Real Time Remote Access (RTRA), closely enough to support those findings?
+
+
+
+**Validation:**
+
+Test whether the 2002 PUMF reproduces the full 2002 file, which comes from the same survey, and compare 2012 and 2022 against similar but different full-file surveys, where some gaps are expected.
+
+
+
+
 
 ## What datasets were used?
 
@@ -40,7 +72,8 @@ These tables are used to check the accuracy of the public PUMF files.
 
 ```r
    install.packages(c("car", "psych", "correlation", "ppcor", "rstatix", "tidyverse", "cowplot"))
-   ```
+
+```
 
 3. *(Optional)* Run `Scripts/Filtering\_for\_variables.R`. This step needs the full PUMF downloads from the RDS explorer (link above), placed in `data/raw/full/<survey folder>/`. They are too large for GitHub, so the filtered output is already in `data/raw/`, and you can skip this step.
 4. Run `Scripts/PUMF\_cleaning.R`. It turns `data/raw/\*\_filtered.csv` into `CCHS\_2002\_clean`, `CCHS\_2012\_clean` and `MHACS\_2022\_clean` in `data/clean/`.
@@ -113,7 +146,11 @@ An Independent AI reviewer was also dispatched using the Truth-First Agensi skil
 
 ## Known issues
 
-Anything unfinished is tracked in this repo's GitHub Issues.
+The current code is still under development. Known issues and planned work are tracked in the issues tab.
+
+
+
+
 
 ## Data sources
 
@@ -124,7 +161,7 @@ Anything unfinished is tracked in this repo's GitHub Issues.
 **How the sources connect / what didn't match:**
 
 * **2002 is a true check.** RTRA and PUMF use the same survey.
-* **2012 and 2022 are benchmarks only.** RTRA didn't have the mental health survey files, so the RTRA data come from the Annual CCHS (2012) and the CCHS Provincial file (2022). Some gaps are expected in those years.
+* **2012 and 2022 are benchmarks only.** RTRA didn't have the mental health survey files, RTRA data came from the Annual CCHS (2012) and the CCHS Provincial file (2022). Multiple gaps have been identified in those years and are detailed in the DATA\_DICTIONARY.md file.
 * **Missing RTRA tables.** There are no RTRA tables for physical activity or spiritual importance in 2012 and 2022, and none for marital status in 2022.
 * **2012 education.** RTRA only reports post-secondary graduates, so that year is compared as post-secondary graduate vs not.
 * **Sex vs gender.** 2022 RTRA reports sex, while the 2022 PUMF reports gender.
