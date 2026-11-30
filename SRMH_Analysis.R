@@ -231,8 +231,8 @@ h1_z
 
 
 
-write.csv(h1_gaps, "H1_youth_gaps.csv", row.names = FALSE) #writing the export csv files
-write.csv(h1_z, "H1_z_tests.csv", row.names = FALSE)
+write.csv(h1_gaps, "Results/H1_youth_gaps.csv", row.names = FALSE) #writing the export csv files
+write.csv(h1_z, "Results/H1_z_tests.csv", row.names = FALSE)
 
 # 2002
 G1_2002 <- subset(pumf_data, survey_year == 2002, select = c(age_group3, mental_health, master_weight))
@@ -448,7 +448,7 @@ h2_tests <- data.frame(
 h2_tests$significant <- h2_tests$p < .004
 h2_tests
 
-write.csv(h2_tests, "H2_tests.csv", row.names = FALSE)
+write.csv(h2_tests, "Results/H2_tests.csv", row.names = FALSE)
 
 
 # G2: each factor's b with 95% CI by year (the 9 b rows of the table)
@@ -590,7 +590,7 @@ RTRA_check$gap             <- RTRA_check$rtra_pct - RTRA_check$pumf_pct # calcul
 RTRA_check$design_effect   <- (RTRA_check$rtra_pct_se / RTRA_check$pumf_pct_se)^2 # Relative variance ratio (RTRA bootstrap variance / PUMF variance); approximates design effect (DEFF)
 
 RTRA_check
-write.csv(RTRA_check, "RTRA_check.csv", row.names = FALSE)
+write.csv(RTRA_check, "Results/RTRA_check.csv", row.names = FALSE)
 
 table(RTRA_check$survey_year, RTRA_check$rtra_in_pumf_ci) # how many RTRA % fall inside the PUMF CI, per year
 summary(subset(RTRA_check, survey_year == 2002)$design_effect) # typical design effect in the true validation year
@@ -710,7 +710,7 @@ h3_tests$ci_high <- h3_tests$estimate + 1.96 * h3_tests$se
 h3_tests$significant <- abs(h3_tests$z) > h3_tests$critical
 h3_tests
 
-write.csv(h3_tests, "H3_tests.csv", row.names = FALSE)
+write.csv(h3_tests, "Results/H3_tests.csv", row.names = FALSE)
 
 # ----- Task 5 -----
 # G4: change from 2012 to 2022 in weighted means by belonging group and sex
@@ -823,6 +823,8 @@ g4c <- ggplot(g4c_data, aes(x = belonging, y = pct, colour = year, group = year)
 g4c
 ggsave("images/G4c_H3_belonging_distribution.png", g4c, width = 8, height = 5, dpi = 300)
 
+
+
 # ----- Task 6: Unique R2 per protective factor -----
 # Which protective factor explains the most variance in SRMH on its own, in each year?
 # Unique R2 = step two R2 minus the R2 of step two refit without that one factor
@@ -906,4 +908,4 @@ h2_unique <- data.frame(
 )
 h2_unique
 
-write.csv(h2_unique, "H2_unique_r2.csv", row.names = FALSE)
+write.csv(h2_unique, "Results/H2_unique_r2.csv", row.names = FALSE)
