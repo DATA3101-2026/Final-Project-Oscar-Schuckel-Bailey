@@ -78,7 +78,7 @@ These tables are used to check the accuracy of the public PUMF files.
 3. *(Optional)* Run `Scripts/Filtering\_for\_variables.R`. This step needs the full PUMF downloads from the RDS explorer (link above), placed in `data/raw/full/<survey folder>/`. They are too large for GitHub, so the filtered output is already in `data/raw/`, and you can skip this step.
 4. Run `Scripts/PUMF\_cleaning.R`. It turns `data/raw/\*\_filtered.csv` into `CCHS\_2002\_clean`, `CCHS\_2012\_clean` and `MHACS\_2022\_clean` in `data/clean/`.
 5. Run `Scripts/RTRA\_cleaning.R`. It turns the tables in `data/raw/RTRA/` into the `RTRA\_\*` files in `data/clean/`.
-6. Run `SRMH\_Analysis.R`. It runs the descriptive statistics and hypothesis tests, saves the result tables (`H1\_youth\_gaps.csv`, `H1\_z\_tests.csv`, `H2\_tests.csv`, `RTRA\_check.csv`) and saves the three graphs to `images/`.
+6. Run `SRMH\_Analysis.R`. It runs the descriptive statistics and hypothesis tests, saves the result tables (`Resuls/`), and saves the 6 graphs to `images/`.
 
 **RTRA is a manual step and can't be re-run without RTRA access.** The SAS scripts in `Scripts/` (`CCHS2002\_…`, `CCHS2012\_…`, `CCHS2022PV\_…`) were submitted through StatCan RTRA (jobs RTRA1435559 = 2002, RTRA9502154 = 2012, RTRA2686305 = 2022). From each output download, only the `RTRA\*\_Frequency\_\*.csv` tables were copied, unchanged, into `data/raw/RTRA/`. Anyone else should start from `data/raw/RTRA/` at step 5.
 
@@ -107,6 +107,9 @@ All three graphs are made and saved by `SRMH\_Analysis.R`. Results and interpret
 * **G1** (`images/G1\_mental\_health\_by\_age.png`): mean self-rated mental health (1–5, weighted) for ages 15–24, 25–64 and 65+, in 2002, 2012 and 2022, with 95% CIs.
 * **G2** (`images/G2\_protective\_factors.png`): the effect (b, with 95% CI) of belonging, physical activity and spiritual importance on mental health in each year, after controlling for age, sex, education and marital status.
 * **G3** (`images/G3\_RTRA\_check.png`): self-rated mental health from the PUMF next to the RTRA full-file estimate for each year. This merges the two data sources.
+* **G4** (`images/G4\_H3\_belonging\_change.png`): change in youth (15–24) self-rated mental health from 2012 to 2022 (weighted mean, 2022 minus 2012, with 95% CIs), for weak (1–2) and strong (3–4) community
+* **G4b** (`images/G4b\_H3\_belonging\_levels.png`): youth mean self-rated mental health (1–5, weighted) at each of the four levels of community belonging, 2012 next to 2022, with 95% CIs, for young women and young men.
+* **G4c** (`images/G4c\_H3\_belonging\_distribution.png`): the weighted % of youth at each level of community belonging in 2012 and 2022, with 95% CIs. This shows whether belonging itself changed.
 
 **Limits:**
 
