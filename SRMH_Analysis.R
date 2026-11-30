@@ -3,10 +3,7 @@
 library(psych)
 library(correlation)
 library(car)
-library(ppcor)
-library(rstatix)
 library(tidyverse)
-library(cowplot)
 
 PUMF_2002 <- readRDS("data/clean/CCHS_2002_clean.rds")
 PUMF_2012 <- readRDS("data/clean/CCHS_2012_clean.rds")
@@ -57,7 +54,7 @@ PUMF_data_2022 <- subset(pumf_data, survey_year == 2022)
 # Describe 2002 Data:
 summary(PUMF_data_2002) # gives num NA values
 study_vars_2002 <- subset(PUMF_data_2002, select = c(mental_health, belonging_community, physical_activity, spiritual_belief_importance))
-correlation(study_vars_2002, p_adjust = "none") # Correlation table for all the varaibles selected in study_vars_2002
+correlation(study_vars_2002, p_adjust = "none") # Correlation table for all the variables selected in study_vars_2002
 
 # 2002 mental health 
 describe(PUMF_data_2002$mental_health) # Descriptive stats
@@ -168,7 +165,7 @@ table(PUMF_data_2022$marital_status, useNA = "ifany") / nrow(PUMF_data_2022) * 1
 
 # ---- H1: ----
 # From 2002 to 2022, self-rated mental health fell more among youth (15-24)
-# than other age groups (adults 25-64, seniors 65+), mostly between 2012 and 2022.
+# than adults (25-64) between 2012 and 2022.
 #1.  Is z for 2002 vs 2012 inside ±2.39, and are the two z's that involve 2022 below −2.39?
 #2.  How large is the youth gap in each year, and how much variance does age group explain (R²)?
 #3.  Is Fmax under 4?
@@ -313,7 +310,7 @@ g1_data$ci_high <- g1_data$mean + 1.96 * g1_data$se
 
 g1_data
 max(g1_data$sd^2) / min(g1_data$sd^2) # Fmax, this is used to test the homogeneity of variance assumption
-# the result of 1.40 means that it doesn' violate the assumption of homogeneity
+# the result of 1.40 means that it doesn't violate the assumption of homogeneity
 
 g1 <- ggplot(g1_data, aes(x = year, y = mean, colour = age_group3, group = age_group3)) + 
   geom_line() +
@@ -369,7 +366,7 @@ delta_r2_2002 # subtracts step 1s R^2 from step 2s R^2 to calculate the change i
 
 plot(step_two_2002, ask = FALSE)
 vif(step_two_2002)                # Variance inflation factor - checking for multicollinearity
-sum(abs(rstandard(step_two_2002)) > 3)     # number of individuals with Standard residuals more than 3 SDs fro the mean
+sum(abs(rstandard(step_two_2002)) > 3)     # number of individuals with Standard residuals more than 3 SDs from the mean
 
 coefs_2002 <- summary(step_two_2002)$coefficients[factors, ]
 ci_2002    <- confint(step_two_2002)[factors, ]
@@ -384,7 +381,7 @@ H2_2012 <- na.omit(H2_2012)
 step_one_2012 <- lm(mental_health ~ age + sex + level_education + marital_status,
                     data = H2_2012, weights = master_weight)
 
-# Step 2: Simultaneou multiple regression predicting SRMH with demographic information and protective factors
+# Step 2: Simultaneous multiple regression predicting SRMH with demographic information and protective factors
 step_two_2012 <- lm(mental_health ~ age + sex + level_education + marital_status +
                       belonging_community + physical_activity + spiritual_belief_importance,
                     data = H2_2012, weights = master_weight)
@@ -471,7 +468,7 @@ ggsave("images/G2_protective_factors.png", g2, width = 8, height = 5, dpi = 300)
 
 
 
-# Task 4 - RTRA Check
+# ----- Task 4 - RTRA Check -----
 # Secondary question: do the PUMF weighted % match the RTRA (full file) % for every analysis variable?
 
 RTRA <- readRDS("data/clean/RTRA_oneway.rds")
@@ -588,7 +585,7 @@ RTRA_check$pumf_pct_ci_high <- RTRA_check$pumf_pct + 1.96 * RTRA_check$pumf_pct_
 
 # Creating tests comparing RTRA and PUMF values
 RTRA_check$rtra_in_pumf_ci <- RTRA_check$rtra_pct >= RTRA_check$pumf_pct_ci_low & RTRA_check$rtra_pct <= RTRA_check$pumf_pct_ci_high # binary result checking if the RTRA variable was within the PUMF CI
-RTRA_check$pumf_in_rtra_ci <- RTRA_check$pumf_pct >= RTRA_check$rtra_pct_ci_low & RTRA_check$pumf_pct <= RTRA_check$rtra_pct_ci_high # binary result checking if the PUMF varriable was in the RTRA CI
+RTRA_check$pumf_in_rtra_ci <- RTRA_check$pumf_pct >= RTRA_check$rtra_pct_ci_low & RTRA_check$pumf_pct <= RTRA_check$rtra_pct_ci_high # binary result checking if the PUMF variable was in the RTRA CI
 RTRA_check$gap             <- RTRA_check$rtra_pct - RTRA_check$pumf_pct # calculate the gap between RTRA and PUMF values
 RTRA_check$design_effect   <- (RTRA_check$rtra_pct_se / RTRA_check$pumf_pct_se)^2 # Relative variance ratio (RTRA bootstrap variance / PUMF variance); approximates design effect (DEFF)
 
@@ -633,13 +630,11 @@ H3_data$year <- factor(H3_data$survey_year) # rebuilds year so changes in 2022 a
 table(H3_data$sex, H3_data$year)
 
 # Creating centered versions of the continuous moderator (belonging_community) for a moderation model
-belonging_mean <- weighted.mean(H3_data$belonging_community, H3_data$master_weight) # Computes the weighted mean. takes belonging_commununity then averages it with H3_data$master_weight
+belonging_mean <- weighted.mean(H3_data$belonging_community, H3_data$master_weight) # Computes the weighted mean. takes belonging_community then averages it with H3_data$master_weight
 belonging_mean
 H3_data$belonging_c <- H3_data$belonging_community - belonging_mean # mean centres it. subtracts the mean from every person's score
 H3_data$belonging_4 <- H3_data$belonging_community - 4 # shifting the zero point to 4. subtracts 4 from every person's value and saves it
 
-mean(belonging_mean) # returns the weighted belonging mean
-mean(H3_data$belonging_c) # unweighted belonging scores minus the weighted belonging mean
 
 # H3a: Moderation of 2022 mental health by community belonging (all youth)
 # fitting a weighted linear regression with year, belonging_c and their interaction
@@ -681,10 +676,10 @@ buffer_men   <- summary(h3b_men)$coefficients["year2022:belonging_c", ]
 
 # H3c: Mediation with the Sobel test.
 # Baron and Kenny mediation steps + Sobel 
-# Shows how belonging did not significantly change, 
+# Shows how belonging did not significantly change in quantity across years
 h3c_c <- lm(mental_health ~ year, data = H3_data, weights = master_weight) # Tests and shows how mental health significant changed
-h3c_a <- lm(belonging_c ~ year, data = H3_data, weights = master_weight) # Testing if belonging scores signficantly changed over years
-h3c_b <- lm(mental_health ~ year + belonging_c, data = H3_data, weights = master_weight) #The effect of mental health on belonging while holding year constant
+h3c_a <- lm(belonging_c ~ year, data = H3_data, weights = master_weight) # Testing if belonging scores significantly changed over years
+h3c_b <- lm(mental_health ~ year + belonging_c, data = H3_data, weights = master_weight) #The effect belonging on mental health while holding year constant 
 summary(h3c_c)
 summary(h3c_a)
 summary(h3c_b)
@@ -828,3 +823,87 @@ g4c <- ggplot(g4c_data, aes(x = belonging, y = pct, colour = year, group = year)
 g4c
 ggsave("images/G4c_H3_belonging_distribution.png", g4c, width = 8, height = 5, dpi = 300)
 
+# ----- Task 6: Unique R2 per protective factor -----
+# Which protective factor explains the most variance in SRMH on its own, in each year?
+# Unique R2 = step two R2 minus the R2 of step two refit without that one factor
+
+# 2002
+no_belonging_2002 <- lm(mental_health ~ age + sex + level_education + marital_status +
+                          physical_activity + spiritual_belief_importance,
+                        data = H2_2002, weights = master_weight)
+no_activity_2002 <- lm(mental_health ~ age + sex + level_education + marital_status +
+                         belonging_community + spiritual_belief_importance,
+                       data = H2_2002, weights = master_weight)
+no_spiritual_2002 <- lm(mental_health ~ age + sex + level_education + marital_status +
+                          belonging_community + physical_activity,
+                        data = H2_2002, weights = master_weight)
+
+anova(no_belonging_2002, step_two_2002)
+anova(no_activity_2002, step_two_2002)
+anova(no_spiritual_2002, step_two_2002)
+
+unique_belonging_2002 <- summary(step_two_2002)$r.squared - summary(no_belonging_2002)$r.squared
+unique_activity_2002  <- summary(step_two_2002)$r.squared - summary(no_activity_2002)$r.squared
+unique_spiritual_2002 <- summary(step_two_2002)$r.squared - summary(no_spiritual_2002)$r.squared
+unique_belonging_2002
+unique_activity_2002
+unique_spiritual_2002
+delta_r2_2002 - (unique_belonging_2002 + unique_activity_2002 + unique_spiritual_2002)
+
+# 2012
+no_belonging_2012 <- lm(mental_health ~ age + sex + level_education + marital_status +
+                          physical_activity + spiritual_belief_importance,
+                        data = H2_2012, weights = master_weight)
+no_activity_2012 <- lm(mental_health ~ age + sex + level_education + marital_status +
+                         belonging_community + spiritual_belief_importance,
+                       data = H2_2012, weights = master_weight)
+no_spiritual_2012 <- lm(mental_health ~ age + sex + level_education + marital_status +
+                          belonging_community + physical_activity,
+                        data = H2_2012, weights = master_weight)
+
+anova(no_belonging_2012, step_two_2012)
+anova(no_activity_2012, step_two_2012)
+anova(no_spiritual_2012, step_two_2012)
+
+unique_belonging_2012 <- summary(step_two_2012)$r.squared - summary(no_belonging_2012)$r.squared
+unique_activity_2012  <- summary(step_two_2012)$r.squared - summary(no_activity_2012)$r.squared
+unique_spiritual_2012 <- summary(step_two_2012)$r.squared - summary(no_spiritual_2012)$r.squared
+unique_belonging_2012
+unique_activity_2012
+unique_spiritual_2012
+delta_r2_2012 - (unique_belonging_2012 + unique_activity_2012 + unique_spiritual_2012)
+
+# 2022
+no_belonging_2022 <- lm(mental_health ~ age + sex + level_education + marital_status +
+                          physical_activity + spiritual_belief_importance,
+                        data = H2_2022, weights = master_weight)
+no_activity_2022 <- lm(mental_health ~ age + sex + level_education + marital_status +
+                         belonging_community + spiritual_belief_importance,
+                       data = H2_2022, weights = master_weight)
+no_spiritual_2022 <- lm(mental_health ~ age + sex + level_education + marital_status +
+                          belonging_community + physical_activity,
+                        data = H2_2022, weights = master_weight)
+
+anova(no_belonging_2022, step_two_2022)
+anova(no_activity_2022, step_two_2022)
+anova(no_spiritual_2022, step_two_2022)
+
+unique_belonging_2022 <- summary(step_two_2022)$r.squared - summary(no_belonging_2022)$r.squared
+unique_activity_2022  <- summary(step_two_2022)$r.squared - summary(no_activity_2022)$r.squared
+unique_spiritual_2022 <- summary(step_two_2022)$r.squared - summary(no_spiritual_2022)$r.squared
+unique_belonging_2022
+unique_activity_2022
+unique_spiritual_2022
+delta_r2_2022 - (unique_belonging_2022 + unique_activity_2022 + unique_spiritual_2022)
+
+
+h2_unique <- data.frame(
+  year = c(2002, 2002, 2002, 2012, 2012, 2012, 2022, 2022, 2022),
+  test = c("Belonging", "Physical activity", "Spiritual importance"),
+  unique_r2 = c(unique_belonging_2002, unique_activity_2002, unique_spiritual_2002,
+                unique_belonging_2012, unique_activity_2012, unique_spiritual_2012,
+                unique_belonging_2022, unique_activity_2022, unique_spiritual_2022)
+)
+h2_unique
+
+write.csv(h2_unique, "H2_unique_r2.csv", row.names = FALSE)
