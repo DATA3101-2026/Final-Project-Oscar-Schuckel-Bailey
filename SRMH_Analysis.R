@@ -168,7 +168,7 @@ table(PUMF_data_2022$marital_status, useNA = "ifany") / nrow(PUMF_data_2022) * 1
 
 # ---- H1: ----
 # From 2002 to 2022, self-rated mental health fell more among youth (15-24)
-# than among adults (25-64) and older adults (65+), mostly between 2012 and 2022.
+# than other age groups (adults 25-64, seniors 65+), mostly between 2012 and 2022.
 #1.  Is z for 2002 vs 2012 inside ±2.39, and are the two z's that involve 2022 below −2.39?
 #2.  How large is the youth gap in each year, and how much variance does age group explain (R²)?
 #3.  Is Fmax under 4?
@@ -226,7 +226,7 @@ h1_z <- data.frame(
         (gap_2022[1] - gap_2002[1]) / sqrt(gap_2022[2]^2 + gap_2002[2]^2)) # computing the z-score between 2002 and 2022 linear models
 )
 
-h1_z$significant <- abs(h1_z$z) > 2.39  # 2.39 is the critical value needed to reject Null hypothesis and claim significance at a 95% CI
+h1_z$significant <- abs(h1_z$z) > 2.39  # 2.39 z score critical significance needed for a 95% CI in this case
 h1_z
 # the Zcritical value is different than a normal 2-tailed t-test in this case because we want to prove significance ACROSS 3 different studies
 # Critical threshold is now .05/3 = 0.0167. Which has a tail area of .0167/2 = 0.00833
@@ -323,7 +323,7 @@ g1 <- ggplot(g1_data, aes(x = year, y = mean, colour = age_group3, group = age_g
        caption = "Source: Statistics Canada, CCHS 2002 and 2012, MHACS 2022 (PUMF)") +
   scale_color_brewer(palette = "Dark2")
 g1 # GGplot to visualize mental health trends over time by age groups
-ggsave("images/G1_mental_health_by_age.png", g1)
+ggsave("images/G1_mental_health_by_age.png", g1, width = 8, height = 5, dpi = 300)
 
 
 
@@ -360,7 +360,7 @@ step_two_2002 <- lm(mental_health ~ age + sex + level_education + marital_status
 
 summary(step_one_2002) # Descriptive statistics for the step 1 model
 summary(step_two_2002) # descriptive statistics for the step 2 model
-confint(step_two_2002, level = 0.95) # confidence interval of r
+confint(step_two_2002, level = 0.95)
 
 change_2002 <- anova(step_one_2002, step_two_2002) # Hierarchical multiple regression step comparing the two models F tests (significance of models)
 change_2002
@@ -551,7 +551,7 @@ check_2022 <- data.frame()
 
 for (v in unique(RTRA_2022$variable)) { # for loop to iterate through each variable in 2022
   
-  pumf_v <- na.omit(subset(PUMF_data_2022, select = c(v, "master_weight"))) # Omit master weights from comparison in every dataset
+  pumf_v <- na.omit(subset(PUMF_data_2022, select = c(v, "master_weight"))) # Select the variable of interest and the master weights, omit NA values
   pumf_v$code  <- as.numeric(pumf_v[, v])
   pumf_v_total <- sum(pumf_v$master_weight)
   
@@ -586,11 +586,11 @@ RTRA_check$pumf_pct_se      <- sqrt(RTRA_check$pumf_pct * (100 - RTRA_check$pumf
 RTRA_check$pumf_pct_ci_low  <- RTRA_check$pumf_pct - 1.96 * RTRA_check$pumf_pct_se
 RTRA_check$pumf_pct_ci_high <- RTRA_check$pumf_pct + 1.96 * RTRA_check$pumf_pct_se
 
-# Checks to see if the value is wihti
-RTRA_check$rtra_in_pumf_ci <- RTRA_check$rtra_pct >= RTRA_check$pumf_pct_ci_low & RTRA_check$rtra_pct <= RTRA_check$pumf_pct_ci_high # binary result checking if the RTRA variable was in the PUMF CI
+# Creating tests comparing RTRA and PUMF values
+RTRA_check$rtra_in_pumf_ci <- RTRA_check$rtra_pct >= RTRA_check$pumf_pct_ci_low & RTRA_check$rtra_pct <= RTRA_check$pumf_pct_ci_high # binary result checking if the RTRA variable was within the PUMF CI
 RTRA_check$pumf_in_rtra_ci <- RTRA_check$pumf_pct >= RTRA_check$rtra_pct_ci_low & RTRA_check$pumf_pct <= RTRA_check$rtra_pct_ci_high # binary result checking if the PUMF varriable was in the RTRA CI
 RTRA_check$gap             <- RTRA_check$rtra_pct - RTRA_check$pumf_pct # calculate the gap between RTRA and PUMF values
-RTRA_check$design_effect   <- (RTRA_check$rtra_pct_se / RTRA_check$pumf_pct_se)^2 # ratio of survey variance (RTRA) to PUMF variance
+RTRA_check$design_effect   <- (RTRA_check$rtra_pct_se / RTRA_check$pumf_pct_se)^2 # Relative variance ratio (RTRA bootstrap variance / PUMF variance); approximates design effect (DEFF)
 
 RTRA_check
 write.csv(RTRA_check, "RTRA_check.csv", row.names = FALSE)
@@ -611,3 +611,220 @@ g3 <- ggplot(g3_data, aes(x = code, y = pumf_pct)) +
        caption = "Black: PUMF % with 95% CI. Red X: RTRA %. Source: Statistics Canada, CCHS 2002 and 2012, MHACS 2022.")
 g3
 ggsave("images/G3_RTRA_check.png", g3, width = 8, height = 5, dpi = 300)
+
+
+# ----- Task 5: H3, does belonging buffer the 2012-2022 youth decline, and did young women fall more? (exploratory) -----
+# H3a (all youth): belonging buffers but does not negate the decline. year2022:belonging_c b > 0,
+#      and with belonging centred at 4 (very strong) the year2022 b is still below 0
+# H3b (young women): the 2022 drop is larger for young women than for young men at the same belonging (z < -2.39)
+# H3c (all youth): the decline is not explained by youth losing belonging (Sobel test not significant at .05)
+# Bonferroni for H3a and H3b: .05 / 3 = .017, |z| > 2.39
+#1.  Is the year2022:belonging_c b positive, and does its CI exclude zero?
+#2.  With belonging centred at 4, is the 2022 drop still below 0?
+#3.  Is the 2022 drop larger for young women than for young men, and are the two buffers about equal?
+#4.  Did youth belonging change from 2012 to 2022 (a), is the Sobel test significant, and what share of the drop (c) is the indirect effect?
+#5.  In G4, are all four changes below 0, with strong belonging closer to 0 and young women below young men?
+
+# Data setup for H3
+H3_data <- subset(pumf_data, age_group3 == "15-24" & survey_year != 2002, # Subsetting 2012 & 2022 for youth (15-24)
+                  select = c(mental_health, belonging_community, sex, survey_year, master_weight)) # variables under analysis
+H3_data <- na.omit(H3_data) # dropping any individuals with an NA value for mental_health, belonging_community or sex
+H3_data$year <- factor(H3_data$survey_year) # rebuilds year so changes in 2022 are compared to 2012 (the baseline reference level)
+table(H3_data$sex, H3_data$year)
+
+# Creating centered versions of the continuous moderator (belonging_community) for a moderation model
+belonging_mean <- weighted.mean(H3_data$belonging_community, H3_data$master_weight) # Computes the weighted mean. takes belonging_commununity then averages it with H3_data$master_weight
+belonging_mean
+H3_data$belonging_c <- H3_data$belonging_community - belonging_mean # mean centres it. subtracts the mean from every person's score
+H3_data$belonging_4 <- H3_data$belonging_community - 4 # shifting the zero point to 4. subtracts 4 from every person's value and saves it
+
+mean(belonging_mean) # returns the weighted belonging mean
+mean(H3_data$belonging_c) # unweighted belonging scores minus the weighted belonging mean
+
+# H3a: Moderation of 2022 mental health by community belonging (all youth)
+# fitting a weighted linear regression with year, belonging_c and their interaction
+h3a <- lm(mental_health ~ year * belonging_c, data = H3_data, weights = master_weight)
+summary(h3a)
+confint(h3a, level = 0.95)
+
+plot(h3a, ask = FALSE) # render plots
+sum(abs(rstandard(h3a)) > 3) # count num outliers more than 3 SDs from mean
+
+# re-center belonging at 4 to directly extract the simple slope of year at maximum belonging
+h3a_4 <- lm(mental_health ~ year * belonging_4, data = H3_data, weights = master_weight)
+summary(h3a_4)
+confint(h3a_4, level = 0.95)
+
+buffer   <- summary(h3a)$coefficients["year2022:belonging_c", ] # Interaction term: the buffering effect on SRMH per 1 unit increase in belonging
+drop_4   <- summary(h3a_4)$coefficients["year2022", ] # Simple slope: the 2022 mental health shift among youth with belonging = 4
+
+
+# H3b: young women vs young men
+H3_women <- subset(H3_data, sex == "Female")
+H3_men   <- subset(H3_data, sex == "Male")
+
+# Moderation of 2022 SRMH scores by community belonging (women)
+h3b_women <- lm(mental_health ~ year * belonging_c, data = H3_women, weights = master_weight)
+# Moderation of 2022 SRMH scores by community belonging (men)
+h3b_men   <- lm(mental_health ~ year * belonging_c, data = H3_men, weights = master_weight)
+summary(h3b_women)
+summary(h3b_men)
+# Simple slope: the 2022 mental health shift among women with belonging = 4
+h3b_women_4 <- lm(mental_health ~ year * belonging_4, data = H3_women, weights = master_weight)
+confint(h3b_women_4, level = 0.95)
+
+drop_women   <- summary(h3b_women)$coefficients["year2022", ]
+drop_men     <- summary(h3b_men)$coefficients["year2022", ]
+buffer_women <- summary(h3b_women)$coefficients["year2022:belonging_c", ]
+buffer_men   <- summary(h3b_men)$coefficients["year2022:belonging_c", ]
+
+
+# H3c: Mediation with the Sobel test.
+# Baron and Kenny mediation steps + Sobel 
+# Shows how belonging did not significantly change, 
+h3c_c <- lm(mental_health ~ year, data = H3_data, weights = master_weight) # Tests and shows how mental health significant changed
+h3c_a <- lm(belonging_c ~ year, data = H3_data, weights = master_weight) # Testing if belonging scores signficantly changed over years
+h3c_b <- lm(mental_health ~ year + belonging_c, data = H3_data, weights = master_weight) #The effect of mental health on belonging while holding year constant
+summary(h3c_c)
+summary(h3c_a)
+summary(h3c_b)
+
+# Results tables
+path_c <- summary(h3c_c)$coefficients["year2022", ]
+path_a <- summary(h3c_a)$coefficients["year2022", ]
+path_b <- summary(h3c_b)$coefficients["belonging_c", ]
+sobel_se <- sqrt(path_b[1]^2 * path_a[2]^2 + path_a[1]^2 * path_b[2]^2)
+indirect <- path_a[1] * path_b[1]
+indirect / path_c[1]
+
+# The five hypothesis 3 tests
+h3_tests <- data.frame(
+  part = c("H3a", "H3a", "H3b", "H3b", "H3c"),
+  test = c("Year x belonging (buffer)",
+           "2022 drop at very strong belonging",
+           "Young women minus young men, 2022 drop",
+           "Young women minus young men, buffer",
+           "Sobel indirect effect (a x b)"),
+  estimate = c(buffer[1], drop_4[1], drop_women[1] - drop_men[1], buffer_women[1] - buffer_men[1], indirect),
+  se = c(buffer[2], drop_4[2], sqrt(drop_women[2]^2 + drop_men[2]^2), sqrt(buffer_women[2]^2 + buffer_men[2]^2), sobel_se),
+  critical = c(2.39, 2.39, 2.39, 2.39, 1.96)
+)
+h3_tests$z <- h3_tests$estimate / h3_tests$se
+h3_tests$ci_low  <- h3_tests$estimate - 1.96 * h3_tests$se
+h3_tests$ci_high <- h3_tests$estimate + 1.96 * h3_tests$se
+h3_tests$significant <- abs(h3_tests$z) > h3_tests$critical
+h3_tests
+
+write.csv(h3_tests, "H3_tests.csv", row.names = FALSE)
+
+# ----- Task 5 -----
+# G4: change from 2012 to 2022 in weighted means by belonging group and sex
+H3_data$belonging_group <- car::recode(H3_data$belonging_community, "1:2 = 'Weak'; 3:4 = 'Strong'")
+# Difference between two independent means with a 95% CI. 
+g4_data <- data.frame()
+for (s in c("Female", "Male")) {
+  for (g in c("Weak", "Strong")) {
+    cell_2012 <- subset(H3_data, sex == s & belonging_group == g & survey_year == 2012)
+    cell_2022 <- subset(H3_data, sex == s & belonging_group == g & survey_year == 2022)
+    g4_row <- data.frame(
+      sex = s,
+      belonging = g,
+      change = weighted.mean(cell_2022$mental_health, cell_2022$master_weight) -
+        weighted.mean(cell_2012$mental_health, cell_2012$master_weight),
+      se = sqrt((sd(cell_2012$mental_health) / sqrt(nrow(cell_2012)))^2 +
+                  (sd(cell_2022$mental_health) / sqrt(nrow(cell_2022)))^2),
+      n_2012 = nrow(cell_2012),
+      n_2022 = nrow(cell_2022)
+    )
+    g4_data <- rbind(g4_data, g4_row)
+  }
+}
+g4_data$ci_low  <- g4_data$change - 1.96 * g4_data$se
+g4_data$ci_high <- g4_data$change + 1.96 * g4_data$se
+g4_data$belonging <- factor(g4_data$belonging, levels = c("Weak", "Strong"))
+g4_data
+
+g4 <- ggplot(g4_data, aes(x = belonging, y = change)) +
+  geom_pointrange(aes(ymin = ci_low, ymax = ci_high)) +
+  facet_wrap(~ sex) +
+  geom_hline(yintercept = 0, linetype = "dashed") +
+  labs(title = "Change in youth (15 to 24) self-rated mental health, 2012 to 2022",
+       x = "Sense of community belonging (weak = 1-2, strong = 3-4)",
+       y = "Change in weighted mean (2022 minus 2012), 95% CI",
+       caption = "Source: Statistics Canada, CCHS 2012 and MHACS 2022 (PUMF). 2022 records gender, not sex.")
+g4
+ggsave("images/G4_H3_belonging_change.png", g4, width = 8, height = 5, dpi = 300)
+
+
+
+# ---- Additional Plots ----
+
+# G4b: mean mental health at each level of belonging, 2012 vs 2022, young women and young men
+g4b_data <- data.frame()
+for (s in c("Female", "Male")) {
+  for (y in c(2012, 2022)) {
+    for (b in 1:4) {
+      cell <- subset(H3_data, sex == s & survey_year == y & belonging_community == b)
+      g4b_row <- data.frame(
+        sex = s,
+        year = y,
+        belonging = b,
+        mean = weighted.mean(cell$mental_health, cell$master_weight),
+        sd = sd(cell$mental_health),
+        n = nrow(cell)
+      )
+      g4b_data <- rbind(g4b_data, g4b_row)
+    }
+  }
+}
+g4b_data$year    <- factor(g4b_data$year)
+g4b_data$se      <- g4b_data$sd / sqrt(g4b_data$n)
+g4b_data$ci_low  <- g4b_data$mean - 1.96 * g4b_data$se
+g4b_data$ci_high <- g4b_data$mean + 1.96 * g4b_data$se
+g4b_data
+
+g4b <- ggplot(g4b_data, aes(x = belonging, y = mean, colour = year, group = year)) +
+  geom_line() +
+  geom_pointrange(aes(ymin = ci_low, ymax = ci_high)) +
+  facet_wrap(~ sex) +
+  labs(title = "Youth (15 to 24) self-rated mental health by sense of belonging, 2012 and 2022",
+       x = "Sense of community belonging (1 = very weak, 4 = very strong)",
+       y = "Mean self-rated mental health (1 to 5), 95% CI", colour = "Survey year",
+       caption = "Source: Statistics Canada, CCHS 2012 and MHACS 2022 (PUMF). 2022 records gender, not sex.") +
+  scale_color_brewer(palette = "Dark2")
+g4b
+ggsave("images/G4b_H3_belonging_levels.png", g4b, width = 8, height = 5, dpi = 300)
+
+
+# G4c: how much belonging youth had in 2012 and 2022 (weighted % at each level)
+g4c_data <- data.frame()
+for (y in c(2012, 2022)) {
+  year_data  <- subset(H3_data, survey_year == y)
+  year_total <- sum(year_data$master_weight)
+  for (b in 1:4) {
+    g4c_row <- data.frame(
+      year = y,
+      belonging = b,
+      pct = sum(subset(year_data, belonging_community == b)$master_weight) / year_total * 100,
+      n = nrow(year_data)
+    )
+    g4c_data <- rbind(g4c_data, g4c_row)
+  }
+}
+g4c_data$year    <- factor(g4c_data$year)
+g4c_data$se      <- sqrt(g4c_data$pct * (100 - g4c_data$pct) / g4c_data$n)
+g4c_data$ci_low  <- g4c_data$pct - 1.96 * g4c_data$se
+g4c_data$ci_high <- g4c_data$pct + 1.96 * g4c_data$se
+g4c_data
+
+g4c <- ggplot(g4c_data, aes(x = belonging, y = pct, colour = year, group = year)) +
+  geom_line() +
+  geom_pointrange(aes(ymin = ci_low, ymax = ci_high)) +
+  labs(title = "Youth (15 to 24) sense of community belonging, 2012 and 2022",
+       x = "Sense of community belonging (1 = very weak, 4 = very strong)",
+       y = "% of youth (weighted), 95% CI", colour = "Survey year",
+       caption = "Source: Statistics Canada, CCHS 2012 and MHACS 2022 (PUMF).") +
+  scale_color_brewer(palette = "Dark2")
+g4c
+ggsave("images/G4c_H3_belonging_distribution.png", g4c, width = 8, height = 5, dpi = 300)
+
